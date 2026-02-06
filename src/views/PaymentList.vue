@@ -4,6 +4,13 @@
 
     <!-- Filters -->
     <div class="filters">
+      <input
+        v-model.trim="searchId"
+        type="number"
+        min="1"
+        placeholder="Search by Payment ID"
+      />
+
       <select v-model="statusFilter">
         <option value="">All Status</option>
         <option>PENDING</option>
@@ -26,6 +33,7 @@
     <!-- Table Component -->
     <PaymentTable
       :payments="filteredPayments"
+      :emptyMessage="emptyMessage"
       @view="goToDetail"
       @edit="editPayment"
       @delete="handleDelete"
@@ -43,6 +51,7 @@ export default {
 
   data() {
     return {
+      searchId: "",
       statusFilter: "",
       categoryFilter: "",
     };
@@ -52,12 +61,20 @@ export default {
     ...mapState('payment', ['payments']),
     
     filteredPayments() {
+      const searchId = this.searchId ? Number(this.searchId) : null;
+
       return this.payments.filter(p => {
+        const matchesId = searchId ? p.id === searchId : true;
         return (
+          matchesId &&
           (this.statusFilter ? p.status === this.statusFilter : true) &&
           (this.categoryFilter ? p.category === this.categoryFilter : true)
         );
       });
+    },
+
+    emptyMessage() {
+      return this.searchId ? "Payment not found" : "No payments found";
     },
   },
 
@@ -108,6 +125,22 @@ h2 {
   margin-bottom: 20px;
   flex-wrap: wrap;
   align-items: center;
+}
+
+.filters input {
+  padding: 12px 16px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  background: white;
+  transition: all 0.2s ease;
+}
+
+.filters input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
 select {

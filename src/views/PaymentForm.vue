@@ -89,7 +89,7 @@ export default {
     validate() {
       this.errors = {};
 
-      if (!this.payment.amount) {
+      if (this.payment.amount === null || this.payment.amount === undefined || this.payment.amount === "") {
         this.errors.amount = "Amount is required";
       } else if (this.payment.amount <= 0) {
         this.errors.amount = "Amount must be greater than 0";

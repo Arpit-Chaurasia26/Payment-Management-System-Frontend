@@ -33,7 +33,7 @@
         </tr>
 
         <tr v-if="payments.length === 0">
-          <td colspan="7" class="empty">No payments found</td>
+          <td colspan="7" class="empty">{{ emptyMessage }}</td>
         </tr>
       </tbody>
     </table>
@@ -50,6 +50,10 @@ export default {
     payments: {
       type: Array,
       required: true,
+    },
+    emptyMessage: {
+      type: String,
+      default: "No payments found",
     },
   },
 };

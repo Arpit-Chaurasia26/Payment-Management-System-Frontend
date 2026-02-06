@@ -1,14 +1,16 @@
 <template>
   <div class="page">
-    <h2>Create User</h2>
+    <h2>{{ isEdit ? "Edit User" : "Create User" }}</h2>
 
     <form @submit.prevent="saveUser" class="form">
       <label>Name</label>
       <input v-model="user.name" required />
+      <span v-if="errors.name" class="error">{{ errors.name }}</span>
 
       <label>Email</label>
       <input v-model="user.email" type="email" />
       <span v-if="errors.email" class="error">{{ errors.email }}</span>
+      <span v-if="errors.general" class="error">{{ errors.general }}</span>
 
       <label>Role</label>
       <select v-model="user.role">
@@ -23,7 +25,9 @@
       </select>
 
       <div class="actions">
-        <button type="submit">Create</button>
+        <button type="submit" :disabled="isSaving">
+          {{ isSaving ? "Saving..." : (isEdit ? "Update" : "Create") }}
+        </button>
         <router-link to="/users" class="cancel">Cancel</router-link>
       </div>
     </form>
@@ -38,22 +42,52 @@ export default {
   data() {
     return {
       user: {
+        id: null,
         name: "",
         email: "",
         role: "USER",
         status: "ACTIVE",
       },
       errors: {},
+      isSaving: false,
     };
   },
+  computed: {
+    isEdit() {
+      return !!this.$route.params.id;
+    },
+  },
+  async mounted() {
+    if (this.isEdit) {
+      const id = parseInt(this.$route.params.id);
+      const existing = this.$store.state.user.users.find((u) => u.id === id);
+      if (existing) {
+        this.user = { ...existing };
+      }
+    }
+
+    await this.fetchUsers();
+
+    if (this.isEdit && !this.user?.id) {
+      const id = parseInt(this.$route.params.id);
+      const existing = this.$store.state.user.users.find((u) => u.id === id);
+      if (existing) {
+        this.user = { ...existing };
+      }
+    }
+  },
   methods: {
-    ...mapActions('user', ['addUser']),
+    ...mapActions('user', ['addUser', 'updateUser', 'fetchUsers']),
     
     validate() {
       this.errors = {};
 
+      if (!this.user.name || this.user.name.trim().length < 2) {
+        this.errors.name = "Name must be at least 2 characters";
+      }
+
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(this.user.email)) {
+      if (!this.user.email || !emailRegex.test(this.user.email)) {
         this.errors.email = "Enter a valid email";
       }
 
@@ -61,12 +95,21 @@ export default {
     },
     async saveUser() {
       if (!this.validate()) return;
+      if (this.isSaving) return;
+      this.isSaving = true;
 
       try {
-        await this.addUser(this.user);
+        if (this.isEdit) {
+          await this.updateUser(this.user);
+        } else {
+          await this.addUser(this.user);
+        }
         this.$router.push("/users");
       } catch (error) {
+        this.errors.general = error?.message || "Unable to save user";
         console.error('Failed to add user:', error);
+      } finally {
+        this.isSaving = false;
       }
     },
   },
@@ -146,6 +189,13 @@ button {
   cursor: pointer;
   transition: all 0.2s ease;
   box-shadow: 0 4px 6px -1px rgba(102, 126, 234, 0.3);
+}
+
+button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 button:hover {

@@ -21,10 +21,14 @@ export default {
 
   mutations: {
     SET_USERS(state: UserState, users: User[]): void {
-      state.users = users;
+      state.users = users.map((u) => ({ ...u }));
     },
     ADD_USER(state: UserState, user: User): void {
       state.users.push(user);
+    },
+    UPDATE_USER(state: UserState, updated: User): void {
+      const i = state.users.findIndex((u: User) => u.id === updated.id);
+      if (i !== -1) state.users[i] = updated;
     },
   },
 
@@ -36,6 +40,10 @@ export default {
     async addUser({ commit }: any, user: User): Promise<void> {
       const newUser = await userService.addUser(user);
       commit("ADD_USER", newUser);
+    },
+    async updateUser({ commit }: any, user: User): Promise<void> {
+      const updated = await userService.updateUser(user);
+      commit("UPDATE_USER", updated);
     },
   },
 };

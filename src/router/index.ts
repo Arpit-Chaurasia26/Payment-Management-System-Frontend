@@ -24,6 +24,11 @@ const routes: RouteRecordRaw[] = [
     path: "/users/new",
     component: UserForm,
   },
+  {
+    path: "/users/edit/:id",
+    component: UserForm,
+    props: true,
+  },
 
   // Payment Routes
   {

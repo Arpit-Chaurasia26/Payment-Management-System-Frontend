@@ -2,7 +2,16 @@
   <div class="page">
     <h2>Users</h2>
 
-    <router-link to="/users/new" class="add-btn">+ Add User</router-link>
+    <div class="filters">
+      <input
+        v-model.trim="searchId"
+        type="number"
+        min="1"
+        placeholder="Search by User ID"
+      />
+
+      <router-link to="/users/new" class="add-btn">+ Add User</router-link>
+    </div>
 
     <table class="user-table">
       <thead>
@@ -12,11 +21,12 @@
           <th>Email</th>
           <th>Role</th>
           <th>Status</th>
+          <th>Actions</th>
         </tr>
       </thead>
 
       <tbody>
-        <tr v-for="user in users" :key="user.id">
+        <tr v-for="user in filteredUsers" :key="user.id">
           <td>{{ user.id }}</td>
           <td>{{ user.name }}</td>
           <td>{{ user.email }}</td>
@@ -24,10 +34,15 @@
           <td>
             <StatusBadge :status="user.status" />
           </td>
+          <td class="actions">
+            <router-link :to="`/users/edit/${user.id}`" class="edit-btn">Edit</router-link>
+          </td>
         </tr>
 
-        <tr v-if="users.length === 0">
-          <td colspan="5" class="empty">No users available</td>
+        <tr v-if="filteredUsers.length === 0">
+          <td colspan="6" class="empty">
+            {{ searchId ? "User not found" : "No users available" }}
+          </td>
         </tr>
       </tbody>
     </table>
@@ -45,8 +60,20 @@ export default {
     StatusBadge,
   },
   
+  data() {
+    return {
+      searchId: "",
+    };
+  },
   computed: {
     ...mapState('user', ['users']),
+
+    filteredUsers() {
+      if (!this.searchId) return this.users;
+      const id = Number(this.searchId);
+      if (Number.isNaN(id)) return [];
+      return this.users.filter((u) => u.id === id);
+    },
   },
   
   methods: {
@@ -72,9 +99,32 @@ h2 {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+.filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filters input {
+  padding: 12px 16px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  background: white;
+  transition: all 0.2s ease;
+}
+
+.filters input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
 .add-btn {
   display: inline-block;
-  margin-bottom: 16px;
   padding: 12px 24px;
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   color: white;
@@ -126,6 +176,28 @@ h2 {
 
 .user-table tbody tr:last-child td {
   border-bottom: none;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.edit-btn {
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: white;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+  transition: all 0.2s ease;
+}
+
+.edit-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
 }
 
 .role-badge {
